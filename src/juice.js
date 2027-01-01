@@ -1,13 +1,13 @@
 // Suco com gás dentro do copo: molas para a superfície, redemoinho, gelo boiando e bolhas no shader. Nada aqui interfere no controle.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/addons/RoundedBoxGeometry.js';
-import { STEP, H, GY, clamp, lerp, smooth, damp, facet } from './config.js';
+import { STEP, H, GY, clamp, damp, facet } from './config.js';
 import { sunU } from './foods.js';
 const R = 1.17, SX = -.42, SZ = -.30, IR = .37, LIM = R - IR - .03; // raio interno, canudo, raio do gelo
-export const RT = GY + 4.9, LEVEL_MENU = RT - .50, LEVEL_JOGO = 12.7;
+export const RT = GY + 4.9, LEVEL = RT - .50; // o copo é o mesmo no jardim e no ninho: o nível do suco não muda quando a câmera desce
 const WAVE = `uniform vec4 uS; uniform vec2 uE; uniform float uT; float hgt(vec2 p){ return uS.x*p.x+uS.y*p.y+uS.z*(dot(p,p)/1.37-.5)+(sin(3.3*p.x+uT*5.1)*sin(2.9*p.y-uT*4.3))*(.012+.075*uE.x); }`;
 export class Juice {
-  constructor(core, low) { this.level = LEVEL_MENU; this.W = 0; this.sw = 0; this.tx = this.tz = this.vx = this.vz = 0; this.D = 0; this.E = .15; this.t = 0; this.rise = 0; this.om = 0; this.prev = null; this.cd = 0;
+  constructor(core, low) { this.level = LEVEL; this.W = 0; this.sw = 0; this.tx = this.tz = this.vx = this.vz = 0; this.D = 0; this.E = .15; this.t = 0; this.rise = 0; this.om = 0; this.prev = null; this.cd = 0;
     const N = 36, rings = [.25, .5, .75, .9, 1], pos = [], idx = [], P = (r, i, f) => { const a = i/N*Math.PI*2, q = facet(a, R)*r; pos.push(Math.sin(a)*q, f, Math.cos(a)*q); }; for (let i = 0; i < N; i++) P(1, i, 0); for (let i = 0; i < N; i++) P(1, i, 1); for (let i = 0; i < N; i++) { const k = (i + 1) % N; idx.push(i, k, N + i, k, N + k, N + i); } const b = 2*N; pos.push(0, 2, 0); rings.forEach(r => { for (let i = 0; i < N; i++) P(r, i, 2); }); for (let i = 0; i < N; i++) idx.push(b, b + 1 + i, b + 1 + (i + 1) % N); for (let k = 0; k < rings.length - 1; k++) for (let i = 0; i < N; i++) { const o = b + 1 + k*N, j = (i + 1) % N; idx.push(o + i, o + N + i, o + j, o + j, o + N + i, o + N + j); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); this.u = { uS: { value: new THREE.Vector4() }, uE: { value: new THREE.Vector2() }, uT: { value: 0 }, uL: { value: 0 }, uSun: sunU, uCo: { value: new THREE.Vector2(1, 0) } };
     const m = new THREE.ShaderMaterial({ transparent: true, uniforms: this.u, defines: { LAY: low ? 2 : 3 }, vertexShader: WAVE + `uniform float uL; uniform vec2 uCo; varying vec3 vW; varying float vF; void main(){ vec3 p=position; vF=step(1.5,p.y); p.xz=vec2(uCo.x*p.x+uCo.y*p.z,-uCo.y*p.x+uCo.x*p.z); p.y=position.y<.5?-.06:uL+hgt(p.xz); vW=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
@@ -26,7 +26,7 @@ export class Juice {
     this.ice = [[.45, .42], [.55, -.42], [-.35, .60]].map(([x, z], i) => { const e = new THREE.Mesh(ig, im); e.renderOrder = -4; e.castShadow = false; core.add(e); return { e, x, z, vx: 0, vz: 0, y: 0, vy: 0, a: i*1.3, w: 0, p: i*2.1, rx: 0, rz: 0, ux: 0, uz: 0 }; }); }
   kick(f = 1) { this.E = Math.min(1, this.E + .18*f); for (const c of this.ice) c.vy += (.5 + Math.random()*.5)*f; this.vx += (Math.random() - .5)*.5*f; this.vz += (Math.random() - .5)*.4*f; }
   h(x, z) { const E = this.E, t = this.t; return this.tx*x + this.tz*z + this.D*((x*x + z*z)/1.37 - .5) + Math.sin(3.3*x + t*5.1)*Math.sin(2.9*z - t*4.3)*(.012 + .075*E); }
-  update(dt, rot, inn, clink) { if (dt <= 0) return; this.level = damp(this.level, lerp(LEVEL_MENU, LEVEL_JOGO, smooth(.25, 1, inn)), 5, dt); if (this.prev === null) this.prev = rot; const om = clamp((rot - this.prev)/dt, -14, 14), ac = om - this.om; this.prev = rot; this.om = om; this.t += dt; this.cd -= dt;
+  update(dt, rot, clink) { if (dt <= 0) return; if (this.prev === null) this.prev = rot; const om = clamp((rot - this.prev)/dt, -14, 14), ac = om - this.om; this.prev = rot; this.om = om; this.t += dt; this.cd -= dt;
     // superfície: o giro empurra, a mola devolve
     this.vx -= ac*.21; this.vz += ac*.09; for (const [p, v] of [['tx', 'vx'], ['tz', 'vz']]) { this[v] += (-46*this[p] - 2.5*this[v])*dt; this[p] = clamp(this[p] + this[v]*dt, -.24, .24); }
     this.W = damp(this.W, om, Math.abs(om) > Math.abs(this.W) ? 1.9 : .75, dt); this.sw = (this.sw + this.W*dt) % (Math.PI*2); this.D = damp(this.D, Math.min(.30, this.W*this.W*.022), 5, dt); this.E = clamp(damp(this.E, .10, .85, dt) + Math.abs(ac)*.022 + Math.abs(this.W)*dt*.10, 0, 1); this.rise = (this.rise + dt*(1 + 1.3*this.E)) % 5000;

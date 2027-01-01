@@ -12,6 +12,6 @@ export class BlockMesh {
   add(u, v, roll, sc, f, seed, glow = 0, sq = 0, tp = 1) { this.c.add(u, v, roll, sc, f, seed, glow, sq, 0); this.cells.push([u, v, roll]); if (f === HAIRY && this.h) this.h.add(u, v, roll, sc, f, seed, glow, sq, 0); const k = FOODS[f]?.top; if (this.t.length && k >= 0) this.t[k].add(u, v, roll, sc, f, seed, glow, sq, tp); }
   end() { this.c.end(); this.h?.end(); for (const t of this.t) t.end(); }
 }
-function ghostMat() { return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: timeU },
+function ghostMat() { return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: timeU, uK: { value: 1 } /* força da guia: 0 some, 1 inteira */ },
   vertexShader: VWRAP_SRC + `varying vec3 vL, vN; void main(){ vL=position; vN=normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(wrapP(position),1.); }`,
-  fragmentShader: `varying vec3 vL, vN; uniform float uTime; void main(){ vec3 a=abs(vL); vec3 n=abs(vN); float e=n.z>.7?max(a.x,a.y):(n.x>.7?max(a.y,a.z):max(a.x,a.z)); float k=smoothstep(.38,.46,e); float g=.09+.80*k; gl_FragColor=vec4(vec3(1.,.86,.52)*g*(.8+.2*sin(uTime*4.)),1.);\n#ifdef TONE_MAPPING\n gl_FragColor.rgb*=2.;\n#endif\n }` }); }
+  fragmentShader: `varying vec3 vL, vN; uniform float uTime, uK; void main(){ vec3 a=abs(vL); vec3 n=abs(vN); float e=n.z>.7?max(a.x,a.y):(n.x>.7?max(a.y,a.z):max(a.x,a.z)); float k=smoothstep(.38,.46,e); float g=.09+.80*k; gl_FragColor=vec4(vec3(1.,.86,.52)*g*uK*(.8+.2*sin(uTime*4.)),1.);\n#ifdef TONE_MAPPING\n gl_FragColor.rgb*=2.;\n#endif\n }` }); }

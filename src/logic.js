@@ -70,4 +70,7 @@ export class Bag {
 export const levelFor = (lines) => { let l = 0; LEVELS.forEach((v, i) => { if (lines >= v.at) l = i; }); return l; };
 // segundos por andar: desce em curva contínua entre um nível e outro, e continua um pouco depois do último
 export const dropTime = (p) => { const i = levelFor(p), a = LEVELS[i], b = LEVELS[i+1]; return b ? a.t + (b.t - a.t)*(p - a.at)/(b.at - a.at) : Math.max(.22, a.t - (p - a.at)*.003); };
+// guia de encaixe (a marca de onde a peça vai cair). auto: inteira no começo, some aos poucos entre GUIDE_FADE[0] e [1] do andamento da partida, e volta fraquinha no aperto
+export const GUIDES = ['auto', 'always', 'off'], GUIDE_FADE = [8, 20], GUIDE_DANGER = .35;
+export const guideAt = (mode, p, danger) => { if (mode !== 'auto') return mode === 'always' ? 1 : 0; const t = Math.min(1, Math.max(0, (p - GUIDE_FADE[0])/(GUIDE_FADE[1] - GUIDE_FADE[0]))); return Math.max(1 - t*t*(3 - 2*t), danger ? GUIDE_DANGER : 0); };
 export const POINTS = [0, 100, 300, 600, 1200, 2000];
