@@ -1,0 +1,15 @@
+// Profundidade de campo de miniatura: desenha em um alvo, borra por distância e finaliza com tom.
+import * as THREE from 'three';
+export class Post {
+  constructor(r) { this.r = r; this.on = true; this.focus = 16; this.near = 7; this.far = 5; this.range = 9; this.amt = 1;
+    this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); this.rt.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
+    this.half = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
+    this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.sc = new THREE.Scene(); this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.q.frustumCulled = false; this.sc.add(this.q);
+    const U = this.u = { tC: { value: this.rt.texture }, tD: { value: this.rt.depthTexture }, tB: { value: null }, uP: { value: new THREE.Vector4() }, uF: { value: new THREE.Vector4() }, uPx: { value: new THREE.Vector2() } };
+    const COC = 'varying vec2 vUv; uniform sampler2D tC, tB; uniform highp sampler2D tD; uniform vec4 uP, uF; uniform vec2 uPx; float coc(vec2 u){ float d=texture2D(tD,u).x; float z=uP.x*uP.y/(uP.y-d*(uP.y-uP.x)); return clamp(max((z-uF.x-uF.z)/uF.w,(uF.x-uF.y-z)/(uF.y*.8)),0.,1.); }\n', VS = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
+    this.blur = new THREE.ShaderMaterial({ uniforms: { ...U }, vertexShader: VS, depthTest: false, depthWrite: false, fragmentShader: COC + `void main(){ float c0=coc(vUv); vec3 s=min(texture2D(tC,vUv).rgb,vec3(6.)); float w=1.; if(c0>.01){ for(int i=1;i<22;i++){ float fi=float(i), a=fi*2.39996, r=sqrt(fi/22.); vec2 u=vUv+vec2(cos(a),sin(a))*r*uPx*c0; float c=coc(u); float k=.02+c; vec3 t=min(texture2D(tC,u).rgb,vec3(6.)); s+=t*k; w+=k; } } gl_FragColor=vec4(s/w,c0); }` });
+    this.fin = new THREE.ShaderMaterial({ uniforms: { ...U, tB: { value: this.half.texture } }, vertexShader: VS, depthTest: false, depthWrite: false, fragmentShader: COC + `void main(){ vec3 c=texture2D(tC,vUv).rgb; vec4 b=texture2D(tB,vUv); float k=smoothstep(.04,.30,coc(vUv)); c=mix(c,b.rgb,k); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.08); gl_FragColor=vec4(max(c,0.),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n }` }); }
+  size(w, h, dpr) { const W = Math.round(w*dpr), H = Math.round(h*dpr); this.rt.setSize(W, H); this.half.setSize(W >> 1, H >> 1); this.h = h; this.w = w; }
+  render(scene, cam) { const r = this.r; if (!this.on) { r.setRenderTarget(null); r.render(scene, cam); this.info = [r.info.render.calls, r.info.render.triangles]; return; } this.u.uP.value.set(cam.near, cam.far, 0, 0); this.u.uF.value.set(this.focus, this.near, this.far, this.range); const R = .020*this.amt; this.u.uPx.value.set(R*this.h/this.w, R);
+    r.setRenderTarget(this.rt); r.render(scene, cam); this.info = [r.info.render.calls, r.info.render.triangles]; this.q.material = this.blur; r.setRenderTarget(this.half); r.render(this.sc, this.cam); this.q.material = this.fin; r.setRenderTarget(null); r.render(this.sc, this.cam); }
+}
