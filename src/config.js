@@ -1,5 +1,5 @@
 // Medidas do tabuleiro e do ninho. 1 unidade = mais ou menos um cubo de comida.
-export const COLS = 12, ROWS = 12, BUFFER = 5;
+export const COLS = 12, ROWS = 12, BUFFER = 6;
 export const STEP = Math.PI * 2 / COLS;
 export const R_IN = 1.3, R_OUT = 2.3, DEPTH = R_OUT - R_IN, RM = (R_IN + R_OUT) / 2; // raios medidos no meio de cada face
 export const WK = 2 * Math.tan(STEP / 2);       // largura do cubo = WK * raio

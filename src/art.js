@@ -4,6 +4,8 @@ const have = {}, size = {}, keep = []; export const hasArt = (n) => !!have[n];
 // teto de tamanho dos títulos durante o jogo (largura, altura): os altos, de duas linhas, ganham um pouco mais de altura
 export const titleBox = (n) => [Math.min(innerWidth*.66, 380), innerHeight*(size[n]?.[1]/size[n]?.[0] > .5 ? .185 : .15)];
 export function titleImg(n, maxW, maxH) { const [w, h] = size[n], k = Math.min(maxW/w, maxH/h); return `<img class="art tt" src="${have[n]}" alt="${n.replace(/^[a-z]+_/, '').replace(/_/g, ' ')}" width="${(w*k).toFixed(1)}" height="${(h*k).toFixed(1)}" draggable="false">`; }
+// largura de um número em letras 3D, para altura 1
+export const numW = (s) => [...String(s)].reduce((a, c) => { const z = size['num_' + (SIGN[c] || c)]; return a + (z ? z[0]/z[1] - .09 : .6); }, 0);
 export const artImg = (n, cls = 'art') => `<img class="${cls}" src="${have[n]}" alt="" draggable="false">`;
 // palavra de botão em letras de comida; número em letras 3D
 export const word = (n, t) => hasArt('word_' + n) ? artImg('word_' + n, 'wd') : `<span data-art="word_${n}" data-c="wd">${t}</span>`;
