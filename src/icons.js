@@ -16,7 +16,8 @@ const ART = {
   mudo: ['....W....','...WW....','WWWWW.R.R','WWWWW..R.','WWWWW.R.R','...WW....','....W....'],
   coroa: ['Y...Y...Y','YY.YYY.YY','YYYYYYYYY','YRYYBYYRY','YYYYYYYYY','yyyyyyyyy'],
 };
-const PNG = { pausa: 'icon_pause', som: 'icon_sound_on', mudo: 'icon_sound_off', musica: 'icon_music', voz: 'icon_voice', album: 'icon_album', engrenagem: 'icon_settings', casa: 'icon_home', denovo: 'icon_retry', coroa: 'icon_trophy', pimenta: 'power_pepper', mel: 'power_honey', soldada: 'power_soldier' };
+ART.taca = ART.coroa; // no alto da tela, peças vistas de baixo (_t)
+const PNG = { pausa: 'icon_pause_t', taca: 'icon_trophy_t', som: 'icon_sound_on', mudo: 'icon_sound_off', musica: 'icon_music', voz: 'icon_voice', album: 'icon_album', engrenagem: 'icon_settings', casa: 'icon_home', denovo: 'icon_retry', coroa: 'icon_trophy', pimenta: 'power_pepper', mel: 'power_honey', soldada: 'power_soldier' };
 export const icon = (k) => { if (hasArt(PNG[k])) return artImg(PNG[k], 'px art'); const a = ART[k], w = a[0].length, h = a.length, s = Math.max(w, h); let o = ''; a.forEach((l, y) => [...l].forEach((c, x) => { if (c !== '.') o += `<rect x="${x + (s-w)/2}" y="${y + (s-h)/2}" width="1.03" height="1.03" fill="${PAL[c]}"/>`; })); return `<svg class="px"${PNG[k] ? ` data-art="${PNG[k]}"` : ''} viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges" aria-hidden="true">${o}</svg>`; };
 export const shots = { food: [] };
 // fotografa cada comida num alvo pequeno, com a mesma luz do jardim

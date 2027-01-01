@@ -13,5 +13,8 @@ export function voxMat(kind, o = {}) { const t = kind === 'terra' ? soilTex() : 
 const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), Sc = new THREE.Vector3(), C = new THREE.Color();
 export class Vox { constructor() { this.m = []; this.c = []; }
   add(x, y, z, sx, sy, sz, col, rx = 0, ry = 0, rz = 0) { Mx.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), Sc.set(sx, sy, sz)); this.m.push(...Mx.elements); C.set(col); this.c.push(C.r, C.g, C.b); return this; }
-  mesh(mat, { rad = .07, cast = true, seg = 1 } = {}) { const n = this.m.length/16, o = new THREE.InstancedMesh(rad ? new RoundedBoxGeometry(1, 1, 1, seg, rad) : new THREE.BoxGeometry(1, 1, 1), mat, n); o.instanceMatrix.array.set(this.m); o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.c), 3); o.frustumCulled = false; o.castShadow = cast; o.receiveShadow = true; return o; } }
+  mesh(mat, { rad = .07, cast = true, seg = 1 } = {}) { const n = this.m.length/16, o = new THREE.InstancedMesh(rad ? new RoundedBoxGeometry(1, 1, 1, seg, rad) : new THREE.BoxGeometry(1, 1, 1), mat, n); o.instanceMatrix.array.set(this.m); o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.c), 3); o.frustumCulled = false; o.castShadow = cast; o.receiveShadow = true; if (rad && rad < .2) o.userData.lo = CUBE ??= new THREE.BoxGeometry(1, 1, 1); return o; } }
+let CUBE;
+// qualidade baixa: troca as peças de canto arredondado pelas de canto reto (e volta)
+export const simplify = (root, on) => root.traverse(m => { const u = m.userData; if (u.ant) m.geometry = u.ant(on); else if (u.lo) { u.hi ??= m.geometry; m.geometry = on ? u.lo : u.hi; } });
 export const shade = (c, k) => new THREE.Color(c).multiplyScalar(k);

@@ -10,7 +10,8 @@ export const artImg = (n, cls = 'art') => `<img class="${cls}" src="${have[n]}" 
 // palavra de botão em letras de comida; número em letras 3D
 export const word = (n, t) => hasArt('word_' + n) ? artImg('word_' + n, 'wd') : `<span data-art="word_${n}" data-c="wd">${t}</span>`;
 const SIGN = { '+': 'plus', ',': 'comma', x: 'x' };
-export const num = (s) => hasArt('num_0') ? `<span class="num" aria-label="${s}">${[...String(s)].map(c => artImg('num_' + (SIGN[c] || c), '')).join('')}</span>` : String(s);
+// alto = números do alto da tela: a câmera do render fica embaixo deles e mostra a face de baixo (arquivos _t)
+export const num = (s, alto = false) => hasArt(alto ? 'num_0_t' : 'num_0') ? `<span class="num" aria-label="${s}">${[...String(s)].map(c => artImg('num_' + (SIGN[c] || c) + (alto ? '_t' : ''), '')).join('')}</span>` : String(s);
 // troca na hora os desenhos já em tela quando a arte termina de chegar
 function fill(n) { document.querySelectorAll(`[data-art="${n}"]`).forEach(e => { e.outerHTML = artImg(n, e.dataset.c ?? 'px art'); }); }
 const one = (n) => new Promise((ok) => { const i = new Image(); i.onload = () => { i.decode?.().catch(() => {}); size[n] = [i.naturalWidth, i.naturalHeight]; have[n] = i.src; keep.push(i); fill(n); ok(); }; i.onerror = ok; i.src = './assets/ui/webp/' + n + '.webp'; });

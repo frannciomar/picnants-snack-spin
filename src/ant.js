@@ -47,11 +47,12 @@ const bx = new V(), by = new V(), bz = new V();
 function aim(bone, from, to, up) { bz.copy(to).sub(from).normalize(); bx.crossVectors(up, bz); if (bx.lengthSq() < 1e-6) bx.set(1, 0, 0); bx.normalize(); by.crossVectors(bz, bx); m1.makeBasis(bx, by, bz); bone.position.copy(from); bone.quaternion.setFromRotationMatrix(m1); }
 
 export class Ant {
+  static simple = false; // qualidade baixa: todas com as caixas simples
   // surf: { plant(world, out) -> ponto preso à superfície ; world(local, out) -> posição atual no mundo ; normal(world, out) }
   constructor(n, surf, lod = false, s = 0) { this.n = n; this.K = KINDS[n]; this.s = s || this.K.s; this.surf = surf; this.group = new THREE.Group(); this.group.scale.setScalar(this.s); this.bones = [];
     for (let i = 0; i < 27; i++) this.bones.push(new THREE.Bone()); const b = this.bones; this.group.add(b[0]); b[0].add(b[1], b[2]); b[1].add(b[3], b[4], b[5], b[7]); b[5].add(b[6]); b[7].add(b[8]); for (let i = 9; i < 27; i++) this.group.add(b[i]);
     const h = this.K.head; b[1].position.set(0, .02, .66); b[2].position.set(0, 0, -1.04); b[3].position.set(-.17*h, -.08, .71); b[4].position.set(.17*h, -.08, .71); const ay = .08 + .28*(.6 + h*.4); b[5].position.set(-.15, ay, .56); b[7].position.set(.15, ay, .56); b[6].position.set(0, 0, .61); b[8].position.set(0, 0, .61);
-    this.mesh = new THREE.SkinnedMesh(build(n, lod), material()); this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.group.add(this.mesh);
+    this.mesh = new THREE.SkinnedMesh(build(n, lod || Ant.simple), material()); this.mesh.userData.ant = (on) => build(n, lod || on); this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.group.add(this.mesh);
     this.mesh.bind(new THREE.Skeleton(b, b.map(() => new THREE.Matrix4())), new THREE.Matrix4());
     this.feet = []; for (let i = 0; i < 6; i++) this.feet.push({ s: i % 2 ? 1 : -1, k: i >> 1, loc: null, from: new V(), t: 1, sw: false, w: new V(), n: new V(0, 1, 0), g: ((i >> 1) + i) % 2 });
     this.grip = [null, null]; this.t = Math.random() * 100; this.ride = .56; this.pitch = 0; this.roll = 0; this.yaw = 0; this.headYaw = 0; this.headRoll = 0; this.headPitch = 0; this.bite = .25; this.excite = 0; this.effort = 0; this.panic = 0; this.prev = null; this.vel = new V(); this.gs = 0; this.gy = 0; this.lift = 0; this.up = 0; }
