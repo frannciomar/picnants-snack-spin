@@ -3,7 +3,7 @@
 const have = {}, size = {}, keep = [];
 // degraus de perspectiva (src/persp.js): o arquivo sem sufixo é o 3, visto de cima; o que faltar usa o degrau mais próximo
 export const SFX = { 3: '', 2: '_p2', 1: '_p1', 0: '_z', '-1': '_m1', '-2': '_m2', '-3': '_t' };
-export function setLv(e, L) { const n = e.dataset.n; let b = n, d = 99; for (const k in SFX) { const q = Math.abs(k - L) + Math.abs(k)*.01; if (have[n + SFX[k]] && q < d) { d = q; b = n + SFX[k]; } } if (e.src === have[b]) return; e.src = have[b]; if (e.dataset.mw) { const [w, h] = size[b], k = Math.min(e.dataset.mw/w, e.dataset.mh/h); e.width = w*k; e.height = h*k; } }
+export function setLv(e, L) { const n = e.dataset.n; let b = n, d = 99; for (const k in SFX) { const q = Math.abs(k - L) + Math.abs(k)*.01; if (have[n + SFX[k]] && q < d) { d = q; b = n + SFX[k]; } } if (!have[b] || e.src === have[b]) return; /* sem a arte ainda: fica como está, e late.done acerta o degrau quando ela chega */ e.src = have[b]; if (e.dataset.mw) { const [w, h] = size[b], k = Math.min(e.dataset.mw/w, e.dataset.mh/h); e.width = w*k; e.height = h*k; } }
 export const hasArt = (n) => !!have[n];
 // teto de tamanho dos títulos durante o jogo (largura, altura): os altos, de duas linhas, ganham um pouco mais de altura
 export const titleBox = (n) => [Math.min(innerWidth*.66, 380), innerHeight*(size[n]?.[1]/size[n]?.[0] > .5 ? .185 : .15)];
