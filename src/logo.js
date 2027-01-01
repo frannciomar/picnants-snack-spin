@@ -1,11 +1,11 @@
-// Logotipo: uma peça só, modelada no Blender (refs/arte/logo3d) e carregada como imagem: "PICNANTS" com cobertura de morango e "Snack Spin" no biscoito.
+// Logotipo: uma peça só, modelada no Blender (refs/arte/logo3d) e carregada como imagem: cada letra de "PICNANTS" é uma comida e "Snack Spin" vem escrito de ketchup numa fatia de pão.
 // A formiguinha é viva: anda por cima das letras, some por trás e desce na frente. Ela é desenhada com a mesma câmera do render, por isso encaixa na imagem.
 import * as THREE from 'three'; import { Ant } from './ant.js'; import { clamp, damp, smooth } from './config.js'; import { sfx } from './audio.js';
 const V = THREE.Vector3, SRC = './assets/ui/webp/logo_menu.webp';
 // câmera e caixas das letras, tiradas de refs/arte/logo3d/logo.json (medidas do Blender / 7,7). Se o render mudar, trocar aqui também
-const PITCH = .2967, POS = [0, 7.4741, 23.5971], WIN = [-.209541, .209541, -.094711, .135616], ASP = (WIN[1] - WIN[0])/(WIN[3] - WIN[2]);
-const BOX = [[-4.169, 1.221, .695, 1.495, -.175, .044], [-3.231, 1.273, .39, 1.398, -.125, -.031], [-2.328, 1.208, .649, 1.398, -.075, .028], [-1.036, 1.273, .779, 1.398, -.025, -.024], [.256, 1.208, .649, 1.398, .025, .024], [1.549, 1.273, .779, 1.398, .075, -.028], [2.906, 1.208, .714, 1.398, .125, .031], [4.169, 1.221, .695, 1.495, .175, -.044]]; // x, y, meia largura, meia altura, giro, inclinação
-const ZF = .41, ZB = -.55, HZ = (ZF - ZB)/2, CZ = (ZF + ZB)/2, RB = .12, H0 = .30, TOP = 2.67;
+const PITCH = .2967, POS = [0, 7.4741, 23.5971], WIN = [-.216825, .216825, -.08903, .140906], ASP = (WIN[1] - WIN[0])/(WIN[3] - WIN[2]);
+const BOX = [[-4.26, 1.221, .848, 1.656, -.175, .044], [-3.295, 1.273, .532, 1.548, -.125, -.031], [-2.367, 1.208, .792, 1.548, -.075, .028], [-1.049, 1.273, .922, 1.548, -.025, -.024], [.269, 1.208, .792, 1.548, .025, .024], [1.588, 1.273, .922, 1.548, .075, -.028], [2.971, 1.208, .857, 1.548, .125, .031], [4.26, 1.221, .848, 1.656, .175, -.044]]; // x, y, meia largura, meia altura, giro, inclinação
+const ZF = .36, ZB = -.50, HZ = (ZF - ZB)/2, CZ = (ZF + ZB)/2, RB = .12, H0 = .30, TOP = 2.78;
 export class LogoAnt {
   constructor(env) { const S = this.sc = new THREE.Scene(); S.environment = env; S.environmentIntensity = .85; const d = new THREE.DirectionalLight(0xfff0d8, 3.1); d.position.set(-3.5, 12, 6.5); d.target.position.set(0, 1, 0); d.castShadow = true; d.shadow.mapSize.set(1024, 512); d.shadow.bias = -.002; d.shadow.normalBias = .03; Object.assign(d.shadow.camera, { left: -6.5, right: 6.5, top: 4, bottom: -4, near: 1, far: 26 }); S.add(d, d.target); const f = new THREE.DirectionalLight(0xfff4e8, 1.3); f.position.set(1, 3, 10); S.add(f);
     this.cam = new THREE.PerspectiveCamera(); this.cam.position.set(...POS); this.cam.rotation.x = -PITCH; this.cam.projectionMatrix.makePerspective(WIN[0], WIN[1], WIN[3], WIN[2], 1, 60); this.cam.projectionMatrixInverse.copy(this.cam.projectionMatrix).invert(); this.cam.updateMatrixWorld();
